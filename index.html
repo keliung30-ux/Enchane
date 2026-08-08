@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎬 AI Video Enhancer - Heri Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: #1e293b;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Header */
+        .header {
+            padding: 1.2rem 1.5rem;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .header .info {
+            flex: 1;
+        }
+
+        .header .info h1 {
+            color: #f1f5f9;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header .info h1 .badge {
+            font-size: 0.5rem;
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            padding: 0.1rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .header .info p {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header .info p .status {
+            color: #34d399;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* Content */
+        .content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(15, 23, 42, 0.5);
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(139, 92, 246, 0.4);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .upload-area .icon-upload {
+            font-size: 3rem;
+            color: #64748b;
+            margin-bottom: 0.8rem;
+        }
+
+        .upload-area h3 {
+            color: #f1f5f9;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        .upload-area .supported {
+            color: #475569;
+            font-size: 0.65rem;
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-area .supported span {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.1rem 0.6rem;
+            border-radius: 12px;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: none;
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-preview.show {
+            display: flex;
+        }
+
+        .file-preview .video-thumb {
+            width: 80px;
+            height: 60px;
+            border-radius: 10px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .file-preview .video-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-preview .file-info {
+            flex: 1;
+        }
+
+        .file-preview .file-info .file-name {
+            color: #f1f5f9;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .file-preview .file-info .file-size {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        .file-preview .remove-file {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0.3rem;
+            transition: color 0.2s;
+        }
+
+        .file-preview .remove-file:hover {
+            color: #f87171;
+        }
+
+        /* Settings */
+        .settings {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .settings .setting-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .settings label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .settings select,
+        .settings input[type="checkbox"] {
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            color: #f1f5f9;
+            font-size: 0.85rem;
+            outline: none;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        .settings select:focus {
+            border-color: #8b5cf6;
+        }
+
+        .settings .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-top: 0.3rem;
+        }
+
+        .settings .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #8b5cf6;
+            cursor: pointer;
+        }
+
+        .settings .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(52, 211, 153, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* Progress */
+        .progress-container {
+            display: none;
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-container .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-container .progress-bar .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .progress-container .progress-text {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        .progress-container .status-text {
+            color: #60a5fa;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+        }
+
+        /* Result */
+        .result-container {
+            display: none;
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 1px solid rgba(52, 211, 153, 0.1);
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-container .result-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #34d399;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-container .result-video {
+            width: 100%;
+            border-radius: 12px;
+            background: #0f172a;
+            margin: 0.5rem 0;
+        }
+
+        .result-container .result-video video {
+            width: 100%;
+            border-radius: 12px;
+            max-height: 300px;
+        }
+
+        .result-container .result-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .result-container .result-actions .btn {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            max-height: 200px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding: 0.5rem 0;
+        }
+
+        .chat-messages .msg {
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-messages .msg.system {
+            background: rgba(139, 92, 246, 0.05);
+            color: #a78bfa;
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .chat-messages .msg.success {
+            background: rgba(52, 211, 153, 0.05);
+            color: #34d399;
+            border-left: 3px solid #34d399;
+        }
+
+        .chat-messages .msg.error {
+            background: rgba(248, 113, 113, 0.05);
+            color: #f87171;
+            border-left: 3px solid #f87171;
+        }
+
+        .chat-messages .msg.info {
+            background: rgba(96, 165, 250, 0.05);
+            color: #60a5fa;
+            border-left: 3px solid #60a5fa;
+        }
+
+        .chat-messages .msg .time {
+            font-size: 0.55rem;
+            opacity: 0.4;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* Scrollbar */
+        .chat-messages::-webkit-scrollbar { width: 3px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        /* Responsive */
+        @media (max-width: 520px) {
+            body { padding: 0; }
+            .container { border-radius: 0; max-width: 100%; }
+            .content { padding: 1rem; }
+            .settings { flex-direction: column; }
+            .btn-group { flex-direction: column; }
+            .upload-area { padding: 1.5rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="icon">
+                <i class="fas fa-wand-magic-sparkles"></i>
+            </div>
+            <div class="info">
+                <h1>
+                    AI Video Enhancer
+                    <span class="badge">v1.0</span>
+                </h1>
+                <p>
+                    <span>🎬 Upscale video dengan AI</span>
+                    <span class="status">
+                        <i class="fas fa-circle"></i> Ready
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <div class="icon-upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Upload Video</h3>
+                <p>Drag & drop atau klik untuk upload</p>
+                <div class="supported">
+                    <span>MP4</span>
+                    <span>MOV</span>
+                    <span>AVI</span>
+                    <span>MKV</span>
+                    <span>WEBM</span>
+                </div>
+                <input type="file" id="fileInput" accept="video/*" />
+            </div>
+
+            <!-- File Preview -->
+            <div class="file-preview" id="filePreview">
+                <div class="video-thumb" id="videoThumb">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="file-info">
+                    <div class="file-name" id="fileName">video.mp4</div>
+                    <div class="file-size" id="fileSize">0 MB</div>
+                </div>
+                <button class="remove-file" onclick="removeFile()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Settings -->
+            <div class="settings">
+                <div class="setting-group">
+                    <label>Resolusi</label>
+                    <select id="resolution">
+                        <option value="4k">4K (3840x2160)</option>
+                        <option value="2k">2K (2560x1440)</option>
+                        <option value="1080p">1080p (1920x1080)</option>
+                        <option value="720p">720p (1280x720)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Mode</label>
+                    <select id="mode">
+                        <option value="normal">Normal</option>
+                        <option value="preview">Preview (Cepat)</option>
+                        <option value="high">High Quality</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>&nbsp;</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="autoDownload" checked />
+                        <label for="autoDownload">Auto Download</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-group">
+                <button class="btn btn-primary" id="enhanceBtn" onclick="startEnhance()">
+                    <i class="fas fa-wand-magic-sparkles"></i> Enhance Video
+                </button>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-text">
+                    <span id="progressLabel">Mengupload video...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="status-text" id="statusText">⏳ Sedang memproses...</div>
+            </div>
+
+            <!-- Result -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-header">
+                    <i class="fas fa-check-circle"></i> Video Selesai!
+                </div>
+                <div class="result-video">
+                    <video id="resultVideo" controls></video>
+                </div>
+                <div class="result-actions">
+                    <button class="btn btn-success" onclick="downloadResult()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearResult()">
+                        <i class="fas fa-redo"></i> Ulangi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Log Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="msg system">
+                    🎬 Siap untuk enhance video!
+                    <span class="time">10:30</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // STATE
+        // ============================================
+        let selectedFile = null;
+        let isProcessing = false;
+        let resultData = null;
+
+        // ============================================
+        // DOM REFS
+        // ============================================
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const videoThumb = document.getElementById('videoThumb');
+        const enhanceBtn = document.getElementById('enhanceBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const statusText = document.getElementById('statusText');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultVideo = document.getElementById('resultVideo');
+        const chatMessages = document.getElementById('chatMessages');
+        const resolution = document.getElementById('resolution');
+        const mode = document.getElementById('mode');
+
+        /
